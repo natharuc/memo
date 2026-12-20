@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -33,6 +34,7 @@ namespace Memo
             };
             Loaded += (_, __) =>
             {
+                CarregarGrupos();
                 Carregar(false);
                 FocarBusca();
             };
@@ -82,24 +84,12 @@ namespace Memo
         private void MenuChave_Click(object sender, RoutedEventArgs e)
         {
             if (_ocupado || !(sender is Button botao) || !(botao.Tag is CartaoAuthVm vm)) return;
-            var menu = new ContextMenu
-            {
-                Style = (Style)FindResource("MenuAcoes"),
-                Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
-                VerticalOffset = 4
-            };
-            void Adicionar(string titulo, AcaoChaveAuth acao)
-            {
-                var item = new MenuItem { Header = titulo, Style = (Style)FindResource("ItemMenuAcao") };
-                if (acao == AcaoChaveAuth.Remover) item.SetResourceReference(ForegroundProperty, "CorPerigo");
-                item.Click += (_, __) => AbrirEdicao(vm, acao);
-                menu.Items.Add(item);
-            }
-            Adicionar("Editar chave…", AcaoChaveAuth.Editar);
-            Adicionar("Renomear…", AcaoChaveAuth.Renomear);
-            menu.Items.Add(new Separator { Style = (Style)FindResource("SeparadorMenuAcoes") });
-            Adicionar("Remover…", AcaoChaveAuth.Remover);
-            menu.PlacementTarget = botao;
+            var menu = CriarMenuAcoes(botao);
+            AdicionarAcao(menu, "Editar chave…", () => AbrirEdicao(vm, AcaoChaveAuth.Editar));
+            AdicionarAcao(menu, "Renomear…", () => AbrirEdicao(vm, AcaoChaveAuth.Renomear));
+            AdicionarAcao(menu, "Mover para grupo…", () => MoverChave(vm), habilitada: _grupos != null);
+            SepararAcoes(menu);
+            AdicionarAcao(menu, "Remover…", () => AbrirEdicao(vm, AcaoChaveAuth.Remover), perigo: true);
             menu.IsOpen = true;
             e.Handled = true;
         }
@@ -178,12 +168,10 @@ namespace Memo
                 return;
             }
 
-            var cols = Colunas();
             var i = _indice;
             if (tecla == Key.Left) i--;
             else if (tecla == Key.Right) i++;
-            else if (tecla == Key.Up) i -= cols;
-            else i += cols;
+            else i = IndiceNaLinhaVizinha(tecla == Key.Up);
             if (i < 0) i = 0;
             if (i >= n) i = n - 1;
             Selecionar(i, true);
@@ -191,15 +179,47 @@ namespace Memo
 
         private int Colunas()
         {
-            double item = 352;
-            if (_visiveis.Length > 0)
-            {
-                var c = lista.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
-                if (c != null && c.ActualWidth > 1) item = c.ActualWidth;
-            }
-            var largura = lista.ActualWidth;
+            const double larguraCartaoComMargens = 352;
+            var largura = listaSecoes.ActualWidth;
             if (largura < 1) largura = Math.Max(1, ActualWidth - 56);
-            return Math.Max(1, (int)Math.Floor((largura + 0.5) / item));
+            return Math.Max(1, (int)Math.Floor((largura + 0.5) / larguraCartaoComMargens));
+        }
+
+        private int IndiceNaLinhaVizinha(bool subir)
+        {
+            var colunas = Colunas();
+            var inicioSecao = 0;
+            for (var i = 0; i < _secoes.Length; i++)
+            {
+                var tamanho = _secoes[i].Cartoes.Length;
+                if (_indice < inicioSecao + tamanho)
+                {
+                    var posicao = _indice - inicioSecao;
+                    var coluna = posicao % colunas;
+                    if (subir && posicao >= colunas) return _indice - colunas;
+                    var inicioProximaLinha = posicao - coluna + colunas;
+                    if (!subir && inicioProximaLinha < tamanho)
+                        return inicioSecao + Math.Min(posicao + colunas, tamanho - 1);
+
+                    var vizinha = SecaoVizinhaComCartoes(i, subir);
+                    if (vizinha == null) return _indice;
+                    if (!subir) return inicioSecao + tamanho + Math.Min(coluna, vizinha.Cartoes.Length - 1);
+
+                    var ultimo = vizinha.Cartoes.Length - 1;
+                    var ultimaLinha = ultimo - ultimo % colunas;
+                    return inicioSecao - vizinha.Cartoes.Length + Math.Min(ultimaLinha + coluna, ultimo);
+                }
+                inicioSecao += tamanho;
+            }
+            return _indice;
+        }
+
+        private SecaoAuth SecaoVizinhaComCartoes(int indice, bool anterior)
+        {
+            var passo = anterior ? -1 : 1;
+            for (var i = indice + passo; i >= 0 && i < _secoes.Length; i += passo)
+                if (_secoes[i].Cartoes.Length > 0) return _secoes[i];
+            return null;
         }
 
         private void Selecionar(int indice, bool rolar)
@@ -215,11 +235,19 @@ namespace Memo
             var escolhido = _visiveis[indice];
             foreach (var c in _todos) c.Selecionado = ReferenceEquals(c, escolhido);
             if (!rolar) return;
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                var el = lista.ItemContainerGenerator.ContainerFromItem(escolhido) as FrameworkElement;
-                el?.BringIntoView();
-            }), DispatcherPriority.Loaded);
+            Dispatcher.BeginInvoke(new Action(() => MostrarCartao(escolhido)), DispatcherPriority.Loaded);
+        }
+
+        private void MostrarCartao(CartaoAuthVm escolhido)
+        {
+            var secao = _secoes.FirstOrDefault(s => Array.IndexOf(s.Cartoes, escolhido) >= 0);
+            if (secao == null || listaSecoes.ItemContainerGenerator.ContainerFromItem(secao) is not ContentPresenter painel)
+                return;
+
+            painel.ApplyTemplate();
+            var controle = painel.ContentTemplate?.FindName("cartoesDaSecao", painel) as ItemsControl;
+            var cartao = controle?.ItemContainerGenerator.ContainerFromItem(escolhido) as FrameworkElement;
+            cartao?.BringIntoView();
         }
 
         private void CopiarSelecionado()
@@ -275,9 +303,7 @@ namespace Memo
                         if (!r.Sucesso)
                         {
                             _todos.Clear();
-                            _visiveis = Array.Empty<CartaoAuthVm>();
-                            _indice = -1;
-                            lista.ItemsSource = null;
+                            AplicarFiltro();
                             textoStatus.Text = r.Mensagem;
                             return;
                         }
@@ -301,31 +327,10 @@ namespace Memo
         private void AplicarFiltro()
         {
             var anterior = _indice >= 0 && _indice < _visiveis.Length ? _visiveis[_indice] : null;
-            var q = (campoBusca.Text ?? string.Empty).Trim();
-            if (q.Length == 0)
-            {
-                _visiveis = _todos.ToArray();
-            }
-            else
-            {
-                var partes = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                var visiveis = new List<CartaoAuthVm>();
-                foreach (var c in _todos)
-                {
-                    var ok = true;
-                    foreach (var p in partes)
-                    {
-                        if (c.Rotulo.IndexOf(p, StringComparison.OrdinalIgnoreCase) < 0)
-                        {
-                            ok = false;
-                            break;
-                        }
-                    }
-                    if (ok) visiveis.Add(c);
-                }
-                _visiveis = visiveis.ToArray();
-            }
-            lista.ItemsSource = _visiveis;
+            var termos = campoBusca.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            _secoes = MontarSecoes(termos);
+            _visiveis = _secoes.SelectMany(secao => secao.Cartoes).ToArray();
+            listaSecoes.ItemsSource = _secoes;
             var novo = -1;
             if (anterior != null)
             {
@@ -352,6 +357,7 @@ namespace Memo
         public string Issuer => string.IsNullOrWhiteSpace(_entrada.Issuer) ? _entrada.Rotulo : _entrada.Issuer;
         public string Conta => _entrada.Account ?? string.Empty;
         public string Rotulo => _entrada.Rotulo;
+        public string IdEntidade => _entrada.IdEntidade;
         public EntradaAuth Entrada => EdicaoAuth.Copiar(_entrada);
         public string Codigo => _codigo;
         public string CodigoCru { get; private set; }

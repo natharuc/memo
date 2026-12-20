@@ -41,6 +41,60 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <DataTemplate x:Key="ModeloCartaoAuth">
+            <Grid Width="336" Margin="8">
+                <Button Style="{StaticResource CartaoAuth}" Click="Cartao_Click" Tag="{Binding}"
+                        ToolTip="{Binding Rotulo}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" FontSize="15"
+                                   Foreground="{DynamicResource CorTexto}"
+                                   TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="22,0"
+                                   TextWrapping="NoWrap" />
+                        <TextBlock Text="{Binding Conta}" FontSize="12" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource CorTextoFraco}"
+                                   TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   TextWrapping="NoWrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock Text="{Binding Codigo}" FontSize="32" FontWeight="SemiBold"
+                                   Margin="0,18,0,0" Foreground="{DynamicResource CorTexto}"
+                                   FontFamily="Consolas" TextAlignment="Center" />
+
+                        <Border Height="1" Background="{DynamicResource CorBorda}" Margin="0,16,0,12" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="próximo" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource CorTextoFraco}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Proximo}" FontSize="16"
+                                       FontFamily="Consolas" Margin="12,0"
+                                       Foreground="{DynamicResource CorTexto}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding Segundos}" FontSize="12"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource CorTextoFraco}" />
+                        </Grid>
+                    </StackPanel>
+                </Button>
+                <Button Content="⋯" Tag="{Binding}" Click="MenuChave_Click"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                        Padding="8,2" FontSize="20" ToolTip="Opções da chave"
+                        AutomationProperties.Name="{Binding Rotulo, StringFormat=Opções de {0}}" />
+            </Grid>
+        </DataTemplate>
     </Window.Resources>
     <Grid Margin="28,24">
         <Grid.RowDefinitions>
@@ -62,6 +116,7 @@
                            Foreground="{DynamicResource CorTextoFraco}" FontSize="12" Margin="0,4,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="botaoNovoGrupo" Content="Novo grupo" Click="NovoGrupo_Click" Margin="0,0,8,0" />
                 <Button Content="Atualizar" Click="Atualizar_Click" Margin="0,0,8,0" />
                 <Button Content="Adicionar" Style="{StaticResource BotaoPrimario}" Click="Adicionar_Click" />
             </StackPanel>
@@ -72,73 +127,63 @@
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl x:Name="lista">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <local:FaixaCentralizada />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+            <ItemsControl x:Name="listaSecoes">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Grid Width="336" Margin="8">
-                        <Button Style="{StaticResource CartaoAuth}" Click="Cartao_Click" Tag="{Binding}"
-                                ToolTip="{Binding Rotulo}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" FontSize="15"
-                                           Foreground="{DynamicResource CorTexto}"
-                                           TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="22,0"
-                                           TextWrapping="NoWrap" />
-                                <TextBlock Text="{Binding Conta}" FontSize="12" Margin="0,4,0,0"
-                                           Foreground="{DynamicResource CorTextoFraco}"
-                                           TextAlignment="Center" TextTrimming="CharacterEllipsis"
-                                           TextWrapping="NoWrap">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                            <Style.Triggers>
-                                                <Trigger Property="Text" Value="">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-
-                                <TextBlock Text="{Binding Codigo}" FontSize="32" FontWeight="SemiBold"
-                                           Margin="0,18,0,0" Foreground="{DynamicResource CorTexto}"
-                                           FontFamily="Consolas" TextAlignment="Center" />
-
-                                <Border Height="1" Background="{DynamicResource CorBorda}" Margin="0,16,0,12" />
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="próximo" FontSize="12" VerticalAlignment="Center"
+                        <StackPanel>
+                            <Border BorderBrush="{DynamicResource CorBorda}" BorderThickness="0,0,0,1"
+                                    Padding="0,12,0,8" Margin="8,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Nome}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <DockPanel LastChildFill="True">
+                                    <Button DockPanel.Dock="Right" Content="⋯" Tag="{Binding Grupo}"
+                                            Click="MenuGrupo_Click" Padding="8,2" FontSize="18"
+                                            ToolTip="Opções do grupo"
+                                            AutomationProperties.Name="{Binding Nome, StringFormat=Opções do grupo {0}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Grupo}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Cartoes.Length}"
+                                               VerticalAlignment="Center" Margin="12,0"
                                                Foreground="{DynamicResource CorTextoFraco}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Proximo}" FontSize="16"
-                                               FontFamily="Consolas" Margin="12,0"
-                                               Foreground="{DynamicResource CorTexto}"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Text="{Binding Segundos}" FontSize="12"
-                                               HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource CorTextoFraco}" />
-                                </Grid>
-                            </StackPanel>
-                        </Button>
-                        <Button Content="⋯" Tag="{Binding}" Click="MenuChave_Click"
-                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
-                                Padding="8,2" FontSize="20" ToolTip="Opções da chave"
-                                AutomationProperties.Name="{Binding Rotulo, StringFormat=Opções de {0}}" />
-                        </Grid>
+                                    <TextBlock Text="{Binding Nome}" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource CorTexto}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </Border>
+                            <ItemsControl x:Name="cartoesDaSecao" ItemsSource="{Binding Cartoes}"
+                                          ItemTemplate="{StaticResource ModeloCartaoAuth}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <local:FaixaCentralizada />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
 
-        <TextBlock x:Name="textoStatus" Grid.Row="3" Margin="0,12,0,0"
-                   Foreground="{DynamicResource CorTextoFraco}" FontSize="12" TextWrapping="Wrap" />
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock x:Name="textoFalhaGrupos" Visibility="Collapsed" Margin="0,0,0,6"
+                       Foreground="{DynamicResource CorPerigo}" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock x:Name="textoStatus" Foreground="{DynamicResource CorTextoFraco}"
+                       FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
     </Grid>
 </Window>

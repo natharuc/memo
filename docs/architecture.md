@@ -119,6 +119,14 @@ por DELETE com ID; `EdicaoAuth` valida os campos e preserva metadados da URI.
 A GUI do Ente Auth **não** é lida. Setup: **Configurações → Ente** (instala a CLI
 e conecta a conta) ou `ente account add` (app `auth`). Ver [cli.md](cli.md).
 
+### `GruposAuth` — `source/Memo.Service/Auth/Grupos/`
+Organização da tela Auth neste PC. `GruposAuth` controla nomes e vínculos de
+cartões por ID estável do Ente. `ArquivoGruposAuth` grava nomes, IDs de grupos e
+vínculos em `%LOCALAPPDATA%\Memo\auth-grupos.json`, sem armazenar códigos, contas
+ou segredos TOTP. O arquivo é independente do cache do Auth, do cofre e do Ente.
+O app avisa sobre erro de leitura, mantém os cartões disponíveis e preserva o
+arquivo. Cada alteração lê a versão atual sob trava e grava o JSON por troca de arquivo.
+
 ### `TelegramBotListener` — `source/Memo.Service/Notificacoes/TelegramBotListener.cs`
 Notificação de **entrada**: long-polling (`getUpdates`) numa thread de fundo,
 iniciado com a bandeja (`App.IniciarAgendador`) e parado no `Encerrar`. Controla o

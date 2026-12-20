@@ -193,6 +193,10 @@ substituir o segredo e os parâmetros TOTP. Remover exige a **senha-mestra do
 cofre Memo**, mesmo com sessão aberta, e afeta também os dispositivos Ente
 sincronizados. Cancelar ou informar senha errada mantém a chave.
 
+Use **Novo grupo** para organizar os cartões da tela Auth e **⋯ → Mover para
+grupo…** para escolher onde cada chave aparece. Os grupos ficam neste PC e não
+alteram as chaves no Ente. Ao excluir um grupo, as chaves voltam para **Sem grupo**.
+
 A GUI do Auth **não** tem API local; o Memo usa a
 [Ente CLI](https://github.com/ente/ente/releases?q=tag%3Acli-v0) para exportar
 e a API do Ente para cadastrar. Setup:

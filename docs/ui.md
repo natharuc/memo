@@ -51,6 +51,14 @@ Tela principal.
 ### `JanelaAuth` (`JanelaAuth.xaml[.cs]`)
 Tela de códigos TOTP do Ente Auth, aberta pela bandeja (**Auth…**) ou por `memo auth`.
 - Busca, cartões com código atual e próximo, e cadastro de novas chaves.
+- **Novo grupo** cria uma seção na tela Auth. No menu **⋯** de um cartão, use
+  **Mover para grupo…** e escolha o destino ou **Sem grupo**. Cada chave fica
+  em um grupo por vez. IDs ausentes em caches antigos exigem **Atualizar**
+  para sincronizar a identidade da chave antes de movê-la.
+- O menu **⋯** do cabeçalho permite renomear e excluir o grupo. Excluir um grupo
+  devolve seus cartões a **Sem grupo**. Grupos vazios aparecem quando a busca está
+  limpa. A busca filtra os cartões dentro de seus grupos e as setas atravessam
+  as seções. Os grupos são locais neste PC e servem só para organizar a exibição.
 - Clique ou Enter copia; setas navegam; Ctrl+F foca a busca; Ctrl+N inclui chave.
 - **Esc fecha a janela**, inclusive com o foco na busca ou nos cartões.
 - Cada cartão tem um menu **⋯**: **Editar chave…**, **Renomear…** e **Remover…**,
