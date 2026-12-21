@@ -27,10 +27,13 @@ Tela principal.
 - **Abre focada** (`AtivarEFocar`): ao abrir/reabrir (inclusive pela bandeja) a
   janela vem ao **primeiro plano** (`Nativo.TrazerParaFrente`) e foca a **busca**.
   Quando bloqueada (overlay), não força foco.
-- **Busca** (topo): filtra por substring da chave (case-insensitive). Enter copia
-  o selecionado/primeiro; ↓ foca a lista.
+- **Busca** (topo): filtra pelo nome da chave ou do grupo, sem distinguir
+  maiúsculas de minúsculas. Buscar pelo grupo mostra suas chaves sob o cabeçalho.
+  Enter copia a chave selecionada ou a primeira da lista. ↓ foca a lista.
 - **Lista de Secrets** (esquerda): use **+ Novo grupo** para criar uma seção.
-  Arraste a chave para o cabeçalho do destino ou use **Mover** na linha.
+  Arraste a chave para qualquer ponto dentro da seção de destino, inclusive
+  sobre outra chave ou no cabeçalho. A seção fica contornada durante o arraste.
+  Em **Mover**, dê duplo clique no destino para confirmar a movimentação.
   **Sem grupo** retira a chave do grupo. Clique no nome do grupo para recolher
   ou expandir suas chaves. Durante a busca, os resultados aparecem expandidos.
   O menu **⋯** do cabeçalho renomeia ou exclui o grupo. Excluir devolve as chaves
@@ -86,8 +89,13 @@ Tela de códigos TOTP do Ente Auth, aberta pela bandeja (**Auth…**) ou por `me
 
 ### `JanelaEditar` (`JanelaEditar.xaml[.cs]`)
 Criar/editar um documento.
-- `static Documento JanelaEditar.Criar(owner)` e `Editar(owner, doc)` → devolvem
-  o `Documento` ou `null` (cancelado).
+- **Novo documento** permite escolher um **Grupo** antes de salvar. O padrão é
+  **Sem grupo**. O mesmo campo aparece ao abrir pelo botão **+ Novo** ou pelo
+  comando `memo new`.
+- Ao salvar com o nome de uma chave existente, a opção padrão preserva seu
+  grupo. Use **Mover** para retirar a chave do grupo.
+- Se o vínculo falhar depois de salvar o documento, o Memo informa que o grupo
+  não foi aplicado. É possível escolher o destino pela ação **Mover**.
 - Ao **editar**, a chave fica travada (renomear trocaria o arquivo; não suportado
   hoje). Ao **criar**, a chave é validada por `DocumentoRepository.SanitizarChave`.
 

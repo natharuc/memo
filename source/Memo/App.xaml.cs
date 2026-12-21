@@ -1,6 +1,7 @@
 using Memo.Service;
 using Memo.Service.Atualizacao;
 using Memo.Service.Auth;
+using Memo.Service.Grupos;
 using Memo.Service.Lembretes;
 using Memo.Service.Notificacoes;
 using Memo.Service.Repositorio;
@@ -495,15 +496,15 @@ namespace Memo
 
         private void ExecutarNovo()
         {
-            var doc = JanelaEditar.Criar(null);
-            if (doc == null)
+            var arquivoGrupos = ArquivoGrupos.ParaCofre(_service.DiretorioDocumentos);
+            var novo = CriacaoDocumento.SolicitarESalvar(null, _service, arquivoGrupos);
+            if (novo == null)
             {
                 Shutdown();
                 return;
             }
 
-            _service.Salvar(doc);
-            Toast.Mostrar($"\"{doc.Key}\" criado", true);
+            Toast.Mostrar(novo.Mensagem, true);
         }
 
         private ResultadoCli ExecutarMigracao()

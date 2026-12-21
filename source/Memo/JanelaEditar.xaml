@@ -12,13 +12,88 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Text="CHAVE" Foreground="{DynamicResource CorTextoFraco}"
                    FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
         <TextBox x:Name="campoChave" Grid.Row="1" />
 
-        <Grid Grid.Row="2" Margin="0,14,0,4">
+        <StackPanel x:Name="painelGrupo" Grid.Row="2" Margin="0,14,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="rotuloGrupo" Text="GRUPO" Foreground="{DynamicResource CorTextoFraco}"
+                       FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
+            <ComboBox x:Name="campoGrupo" Foreground="{DynamicResource CorTexto}" FontSize="14"
+                      TextSearch.TextPath="Nome" MaxDropDownHeight="240"
+                      AutomationProperties.LabeledBy="{Binding ElementName=rotuloGrupo}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Nome}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="{DynamicResource CorTexto}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="fundoItem" Background="Transparent" Padding="8,6" CornerRadius="4">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="fundoItem" Property="Background" Value="{DynamicResource CorCampo}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ComboBox.ItemContainerStyle>
+                <ComboBox.Template>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="abrirGrupos" Focusable="False" ClickMode="Press"
+                                          Background="{DynamicResource CorCampo}" BorderBrush="{DynamicResource CorBorda}"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="1" CornerRadius="8">
+                                            <TextBlock Text="▾" Foreground="{DynamicResource CorTextoFraco}"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Margin="10,8,28,8" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                            <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border Background="{DynamicResource CorPainel}" BorderBrush="{DynamicResource CorBorda}"
+                                        BorderThickness="1" CornerRadius="8" Padding="4"
+                                        Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="abrirGrupos" Property="BorderBrush" Value="{DynamicResource CorDestaque}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource CorTextoFraco}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </ComboBox.Template>
+            </ComboBox>
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,14,0,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -28,15 +103,15 @@
             <Button Grid.Column="1" Content="Gerar senha" Padding="10,4" FontSize="12"
                     Click="GerarSenha_Click" />
         </Grid>
-        <TextBox x:Name="campoValor" Grid.Row="3" MinHeight="90" MaxHeight="220"
+        <TextBox x:Name="campoValor" Grid.Row="4" MinHeight="90" MaxHeight="220"
                  TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
                  FontFamily="Consolas" />
 
-        <TextBlock x:Name="textoErro" Grid.Row="4" Margin="0,10,0,0"
+        <TextBlock x:Name="textoErro" Grid.Row="5" Margin="0,10,0,0"
                    Foreground="{DynamicResource CorPerigo}" FontSize="12"
                    TextWrapping="Wrap" Visibility="Collapsed" />
 
-        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
             <Button Content="Cancelar" Click="Cancelar_Click" IsCancel="True" Margin="0,0,8,0" />
             <Button Content="Salvar" Style="{StaticResource BotaoPrimario}"
                     Click="Salvar_Click" IsDefault="True" />

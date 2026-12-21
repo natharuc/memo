@@ -120,8 +120,9 @@ memo set so a chave            (cria com valor vazio)
   apagado do histórico do "Executar" automaticamente — ver [security.md](security.md).
 
 ### `memo new`
-Abre a janela de **novo documento** (modo gráfico). Ao salvar, grava o documento e
-mostra um `Toast`; ao cancelar, encerra sem fazer nada.
+Abre a janela **Novo documento** com o campo **Grupo**. **Sem grupo** é a opção
+padrão. Ao salvar, grava o documento e aplica o grupo escolhido na exibição
+local do cofre. Ao cancelar, encerra sem gravar.
 
 ### `memo guid`
 Gera um **GUID** novo e copia para a área de transferência.

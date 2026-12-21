@@ -42,10 +42,10 @@ namespace Memo
 
         private void Grupo_DragOver(object sender, DragEventArgs e)
         {
-            var cabecalho = (Border)sender;
-            var aceita = PodeReceberChave(cabecalho, e);
-            if (aceita) cabecalho.SetResourceReference(Border.BorderBrushProperty, "CorDestaque");
-            else cabecalho.ClearValue(Border.BorderBrushProperty);
+            var areaGrupo = (Border)sender;
+            var aceita = PodeReceberChave(areaGrupo, e);
+            if (aceita) areaGrupo.SetResourceReference(Border.BorderBrushProperty, "CorDestaque");
+            else areaGrupo.ClearValue(Border.BorderBrushProperty);
             e.Effects = aceita ? DragDropEffects.Move : DragDropEffects.None;
             e.Handled = true;
         }
@@ -55,13 +55,13 @@ namespace Memo
 
         private void Grupo_Drop(object sender, DragEventArgs e)
         {
-            var cabecalho = (Border)sender;
-            cabecalho.ClearValue(Border.BorderBrushProperty);
+            var areaGrupo = (Border)sender;
+            areaGrupo.ClearValue(Border.BorderBrushProperty);
             e.Effects = DragDropEffects.None;
             e.Handled = true;
-            if (!PodeReceberChave(cabecalho, e)) return;
+            if (!PodeReceberChave(areaGrupo, e)) return;
 
-            var destino = (SecaoDocumentos)cabecalho.Tag;
+            var destino = (SecaoDocumentos)areaGrupo.Tag;
             var chave = _chaveArrastada;
             listaDocumentos.SelectedItem = chave;
             var erro = AlterarGrupos(grupos => grupos.Mover(chave.Key, destino.Id));
@@ -75,9 +75,9 @@ namespace Memo
             e.Effects = DragDropEffects.Move;
         }
 
-        private bool PodeReceberChave(Border cabecalho, DragEventArgs e) =>
+        private bool PodeReceberChave(Border areaGrupo, DragEventArgs e) =>
             _chaveArrastada != null && _grupos != null &&
-            cabecalho.Tag is SecaoDocumentos destino &&
+            areaGrupo.Tag is SecaoDocumentos destino &&
             e.Data.GetDataPresent(FormatoArrasteChave, autoConvert: false) &&
             _grupos.GrupoDe(_chaveArrastada.Key) != destino.Id;
     }

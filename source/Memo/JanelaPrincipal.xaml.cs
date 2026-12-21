@@ -89,14 +89,10 @@ namespace Memo
         private void Filtrar(string selecionarKey = null)
         {
             var termo = campoBusca.Text.Trim();
-            var buscando = termo.Length > 0;
-            var resultado = buscando
-                ? _todos.Where(doc => doc.Key?.Contains(termo, StringComparison.OrdinalIgnoreCase) == true).ToList()
-                : _todos;
-
-            listaDocumentos.ItemsSource = AgruparDocumentos(resultado, buscando);
+            var vista = AgruparDocumentos(_todos, termo);
+            listaDocumentos.ItemsSource = vista;
             if (selecionarKey != null)
-                listaDocumentos.SelectedItem = resultado.FirstOrDefault(doc =>
+                listaDocumentos.SelectedItem = vista.Cast<Documento>().FirstOrDefault(doc =>
                     string.Equals(doc.Key, selecionarKey, StringComparison.OrdinalIgnoreCase));
 
             Title = $"{_tituloJanela} — {_todos.Count}";
@@ -251,12 +247,13 @@ namespace Memo
 
         private void Novo_Click(object sender, RoutedEventArgs e)
         {
-            var novo = JanelaEditar.Criar(this);
+            var novo = CriacaoDocumento.SolicitarESalvar(this, _service, _arquivoGrupos);
             if (novo == null) return;
 
-            _service.Salvar(novo);
-            Recarregar(novo.Key);
-            Status($"\"{novo.Key}\" criado");
+            CarregarGrupos();
+            _gruposRecolhidos.Remove(_grupos?.GrupoDe(novo.Documento.Key));
+            Recarregar(novo.Documento.Key);
+            Status(novo.Mensagem);
         }
 
         private void Excluir_Click(object sender, RoutedEventArgs e) => Excluir();

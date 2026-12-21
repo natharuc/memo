@@ -31,26 +31,42 @@ namespace Memo
             textoFalhaGrupos.Visibility = _grupos == null ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        private ListCollectionView AgruparDocumentos(List<Documento> documentos, bool buscando)
+        private ListCollectionView AgruparDocumentos(List<Documento> documentos, string termo)
         {
-            if (_grupos == null || _grupos.Grupos.Count == 0) return new ListCollectionView(documentos);
+            var buscando = termo.Length > 0;
+            if (_grupos == null || _grupos.Grupos.Count == 0)
+            {
+                var chavesVisiveis = buscando
+                    ? documentos.Where(doc => CorrespondeABusca(doc.Key, termo)).ToList()
+                    : documentos;
+                return new ListCollectionView(chavesVisiveis);
+            }
 
             var secoes = _grupos.Grupos.OrderBy(grupo => grupo.Nome, StringComparer.CurrentCultureIgnoreCase)
                 .Select(grupo => CriarSecao(grupo, buscando)).ToArray();
             var semGrupo = CriarSecao(null, buscando);
             var descricao = new AgrupamentoDocumentos(_grupos, secoes.ToDictionary(secao => secao.Grupo.Id), semGrupo);
 
-            var secoesComDocumentos = documentos.Select(descricao.SecaoDe).ToHashSet();
+            var documentosDaBusca = buscando
+                ? documentos.Where(doc => CorrespondeABusca(doc.Key, termo) ||
+                    CorrespondeABusca(descricao.SecaoDe(doc).Nome, termo)).ToList()
+                : documentos;
+            var secoesComDocumentos = documentosDaBusca.Select(descricao.SecaoDe).ToHashSet();
             foreach (var secao in secoes)
-                if (!buscando || secoesComDocumentos.Contains(secao)) descricao.GroupNames.Add(secao);
+                if (!buscando || secoesComDocumentos.Contains(secao) || CorrespondeABusca(secao.Nome, termo))
+                    descricao.GroupNames.Add(secao);
 
-            descricao.GroupNames.Add(semGrupo);
+            if (!buscando || secoesComDocumentos.Contains(semGrupo) || CorrespondeABusca(semGrupo.Nome, termo))
+                descricao.GroupNames.Add(semGrupo);
 
-            var documentosExpandidos = documentos.Where(doc => !descricao.SecaoDe(doc).Recolhida).ToList();
+            var documentosExpandidos = documentosDaBusca.Where(doc => !descricao.SecaoDe(doc).Recolhida).ToList();
             var lista = new ListCollectionView(documentosExpandidos);
             lista.GroupDescriptions.Add(descricao);
             return lista;
         }
+
+        private static bool CorrespondeABusca(string nome, string termo) =>
+            nome?.Contains(termo, StringComparison.OrdinalIgnoreCase) == true;
 
         private SecaoDocumentos CriarSecao(Grupo grupo, bool buscando) =>
             new SecaoDocumentos(grupo, !buscando && _gruposRecolhidos.Contains(grupo?.Id), PodeRecolher: !buscando);
@@ -83,7 +99,7 @@ namespace Memo
             listaDocumentos.SelectedItem = doc;
             var destinos = _grupos.Grupos.OrderBy(grupo => grupo.Nome, StringComparer.CurrentCultureIgnoreCase).ToArray();
             JanelaMoverChave.Solicitar(this, doc.Key, destinos, _grupos.GrupoDe(doc.Key),
-                idGrupo => AlterarGrupos(grupos => grupos.Mover(doc.Key, idGrupo)));
+                idGrupo => AlterarGrupos(grupos => grupos.Mover(doc.Key, idGrupo)), confirmarComDuploClique: true);
         }
 
         private void MenuGrupo_Click(object sender, RoutedEventArgs e)

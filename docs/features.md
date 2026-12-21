@@ -13,7 +13,7 @@ de referência ([architecture.md](architecture.md), [security.md](security.md),
 | **Ler segredo** | Copia o valor / imprime no stdout | GUI (**Copiar**) · `get` |
 | **Listar** | Todas as chaves do cofre | GUI (lista) · `list` |
 | **Agrupar Secrets** | Organiza chaves em seções recolhíveis no PC | GUI (**+ Novo grupo**, arrastar ou **Mover**) |
-| **Buscar** | Filtra por substring da chave | GUI (campo de busca) |
+| **Buscar** | Filtra pelo nome da chave ou do grupo | GUI (campo de busca) |
 | **Editar** | Altera o valor de um documento | GUI (**Editar**) |
 | **Excluir** | Remove **definitivamente** (sem lixeira) | GUI (**Excluir**) · `del` |
 | **Gerar senha** | Senha aleatória pelas suas preferências | GUI (**Gerar senha**) · `pass` |
@@ -53,15 +53,16 @@ Detalhes e formatos: [security.md](security.md).
 Um documento é um par `{ chave, valor }`; a chave é o nome do arquivo.
 
 - **Guardar**: pela GUI (**+ Novo**) ou `set "github token" = ghp_...`. A chave
-  é **sanitizada** (sem `/`, `\`, `..`).
+  é **sanitizada** (sem `/`, `\`, `..`). No formulário **Novo documento**,
+  escolha um grupo para a chave ou mantenha **Sem grupo**.
 - **Ler/copiar**: **Copiar** na GUI, ou `get "github token"` (copia; no
   `memo-cli`, imprime no stdout — ideal para scripts). O ícone ao lado do nome
   copia só o nome da chave.
-- **Agrupar**: crie uma seção com **+ Novo grupo**. Arraste uma chave para o
-  cabeçalho de destino ou use **Mover**. Clique no cabeçalho para recolher ou
-  expandir as chaves.
-- **Buscar**: o campo no topo filtra por substring (case-insensitive). Enter copia
-  o selecionado; ↓ vai para a lista.
+- **Agrupar**: crie uma seção com **+ Novo grupo**. Solte uma chave dentro da
+  seção de destino, inclusive sobre outra chave. Em **Mover**, dê duplo clique
+  no destino para confirmar. Clique no cabeçalho para recolher ou expandir as chaves.
+- **Buscar**: o campo no topo filtra pelo nome da chave ou do grupo e mantém
+  o cabeçalho nos resultados. Enter copia a chave selecionada. ↓ vai para a lista.
 - **Mostrar/ocultar**: o valor começa mascarado (`••••••`) e só aparece ao clicar
   em **Mostrar**.
 - **Editar**: altera o valor (a chave fica travada — renomear não é suportado).

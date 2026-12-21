@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using Memo.Service.Classes;
+using Memo.Service.Grupos;
 using Memo.Service.Repositorio;
 
 namespace Memo
@@ -9,10 +12,13 @@ namespace Memo
     {
         private Documento _resultado;
 
-        private JanelaEditar(Documento documento, bool novo)
+        private JanelaEditar(Window dono, Documento documento, bool novo)
         {
             InitializeComponent();
             Nativo.AplicarBarraTitulo(this);
+
+            Owner = dono;
+            if (dono == null) WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
             Title = novo ? "Novo documento" : "Editar documento";
             campoChave.Text = documento?.Key ?? string.Empty;
@@ -24,16 +30,35 @@ namespace Memo
             Loaded += (_, __) => (novo ? campoChave : (System.Windows.Controls.Control)campoValor).Focus();
         }
 
-        public static Documento Criar(Window dono) => Mostrar(dono, null, novo: true);
-
-        public static Documento Editar(Window dono, Documento documento) =>
-            Mostrar(dono, documento, novo: false);
-
-        private static Documento Mostrar(Window dono, Documento documento, bool novo)
+        internal static NovoDocumento Criar(Window dono, GruposDeChaves grupos)
         {
-            var janela = new JanelaEditar(documento, novo) { Owner = dono };
-            if (dono == null) janela.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            var janela = new JanelaEditar(dono, null, novo: true);
+            janela.PrepararGrupos(grupos);
+            if (janela.ShowDialog() != true) return null;
+
+            var destino = (OpcaoGrupo)janela.campoGrupo.SelectedItem;
+            return new NovoDocumento(janela._resultado, destino.Id);
+        }
+
+        public static Documento Editar(Window dono, Documento documento)
+        {
+            var janela = new JanelaEditar(dono, documento, novo: false);
             return janela.ShowDialog() == true ? janela._resultado : null;
+        }
+
+        private void PrepararGrupos(GruposDeChaves grupos)
+        {
+            var opcoes = new List<OpcaoGrupo> { new OpcaoGrupo(null, GruposDeChaves.NomeSemGrupo) };
+            if (grupos != null)
+            {
+                opcoes.AddRange(grupos.Grupos.OrderBy(grupo => grupo.Nome, StringComparer.CurrentCultureIgnoreCase)
+                    .Select(grupo => new OpcaoGrupo(grupo.Id, grupo.Nome)));
+            }
+
+            campoGrupo.ItemsSource = opcoes;
+            campoGrupo.SelectedIndex = 0;
+            campoGrupo.IsEnabled = opcoes.Count > 1;
+            painelGrupo.Visibility = Visibility.Visible;
         }
 
         private void Salvar_Click(object sender, RoutedEventArgs e)
@@ -67,5 +92,9 @@ namespace Memo
             textoErro.Text = mensagem;
             textoErro.Visibility = Visibility.Visible;
         }
+
+        private sealed record OpcaoGrupo(Guid? Id, string Nome);
     }
+
+    internal sealed record NovoDocumento(Documento Documento, Guid? IdGrupo);
 }
