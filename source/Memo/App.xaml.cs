@@ -44,6 +44,12 @@ namespace Memo
         {
             base.OnStartup(e);
 
+            if (e.Args.Length > 0 && e.Args[0] == ComandoPrevisualizarCofre)
+            {
+                AbrirPrevisualizacaoCofre(e.Args);
+                return;
+            }
+
             // Segurança: tira do histórico do Win+R qualquer "memo set ..." (segredo
             // em texto puro). O Explorer grava o MRU antes de nos lançar, então isto
             // já apaga o comando recém-digitado.

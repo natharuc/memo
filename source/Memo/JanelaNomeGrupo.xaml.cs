@@ -3,11 +3,11 @@ using System.Windows;
 
 namespace Memo
 {
-    public partial class JanelaNomeGrupoAuth : Window
+    public partial class JanelaNomeGrupo : Window
     {
         private readonly Func<string, string> _tentarSalvar;
 
-        private JanelaNomeGrupoAuth(string titulo, string nomeAtual, Func<string, string> tentarSalvar)
+        private JanelaNomeGrupo(string titulo, string nomeAtual, Func<string, string> tentarSalvar)
         {
             InitializeComponent();
             Nativo.AplicarBarraTitulo(this);
@@ -25,7 +25,7 @@ namespace Memo
 
         public static string Solicitar(Window dono, string titulo, string nomeAtual, Func<string, string> tentarSalvar)
         {
-            var janela = new JanelaNomeGrupoAuth(titulo, nomeAtual, tentarSalvar) { Owner = dono };
+            var janela = new JanelaNomeGrupo(titulo, nomeAtual, tentarSalvar) { Owner = dono };
             return janela.ShowDialog() == true ? janela.campoNome.Text : null;
         }
 

@@ -1,4 +1,4 @@
-<Window x:Class="Memo.JanelaMoverChaveAuth"
+<Window x:Class="Memo.JanelaMoverChave"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Mover para grupo" Width="400" SizeToContent="Height"

@@ -55,6 +55,32 @@ Ou rode o binário direto: `source/Memo/bin/Debug/net8.0-windows/Memo.exe`.
 > (ou use `new MemoService("<dir de teste>")`). Veja as lições em
 > [agent-guide.md](agent-guide.md).
 
+### Prévia da janela do cofre
+
+Use `--previsualizar-cofre <pasta>` para conferir a janela principal com um
+cofre de teste ao lado do Memo instalado. A prévia abre com o tema escuro
+padrão e funciona sem bandeja, atualizador, migração automática, lembretes,
+Telegram ou Rail. Fechar a janela encerra o processo e a sessão do cofre de
+teste.
+
+Na raiz do repositório, com o build Release pronto, execute o trecho abaixo no
+PowerShell. Crie uma senha exclusiva para o cofre de teste e use **+ Novo**
+para cadastrar documentos fictícios. O comando remove a pasta reservada
+para essa prévia após o processo encerrar.
+
+```powershell
+$cofrePrevia = Join-Path ([IO.Path]::GetTempPath()) ('memo-previa-' + [Guid]::NewGuid().ToString('N'))
+$memoPrevia = Resolve-Path 'source/Memo/bin/Release/net8.0-windows/Memo.exe'
+Start-Process -FilePath $memoPrevia.Path -ArgumentList '--previsualizar-cofre', ('"{0}"' -f $cofrePrevia) -Wait
+if (Test-Path -LiteralPath $cofrePrevia) {
+    $pastaPrevia = Get-Item -LiteralPath $cofrePrevia -ErrorAction Stop
+    if ($pastaPrevia.FullName -eq $cofrePrevia -and $pastaPrevia.PSIsContainer -and
+        -not $pastaPrevia.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) {
+        Remove-Item -LiteralPath $pastaPrevia.FullName -Recurse -ErrorAction Stop
+    }
+}
+```
+
 ## Publicação
 
 Para gerar um pacote distribuível manualmente (pasta **self-contained**, não exige

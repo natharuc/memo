@@ -12,6 +12,7 @@ de referência ([architecture.md](architecture.md), [security.md](security.md),
 | **Guardar segredo** | Cria/atualiza um documento cifrado | GUI (**+ Novo**) · `set` |
 | **Ler segredo** | Copia o valor / imprime no stdout | GUI (**Copiar**) · `get` |
 | **Listar** | Todas as chaves do cofre | GUI (lista) · `list` |
+| **Agrupar Secrets** | Organiza chaves em seções recolhíveis no PC | GUI (**+ Novo grupo**, arrastar ou **Mover**) |
 | **Buscar** | Filtra por substring da chave | GUI (campo de busca) |
 | **Editar** | Altera o valor de um documento | GUI (**Editar**) |
 | **Excluir** | Remove **definitivamente** (sem lixeira) | GUI (**Excluir**) · `del` |
@@ -54,7 +55,11 @@ Um documento é um par `{ chave, valor }`; a chave é o nome do arquivo.
 - **Guardar**: pela GUI (**+ Novo**) ou `set "github token" = ghp_...`. A chave
   é **sanitizada** (sem `/`, `\`, `..`).
 - **Ler/copiar**: **Copiar** na GUI, ou `get "github token"` (copia; no
-  `memo-cli`, imprime no stdout — ideal para scripts).
+  `memo-cli`, imprime no stdout — ideal para scripts). O ícone ao lado do nome
+  copia só o nome da chave.
+- **Agrupar**: crie uma seção com **+ Novo grupo**. Arraste uma chave para o
+  cabeçalho de destino ou use **Mover**. Clique no cabeçalho para recolher ou
+  expandir as chaves.
 - **Buscar**: o campo no topo filtra por substring (case-insensitive). Enter copia
   o selecionado; ↓ vai para a lista.
 - **Mostrar/ocultar**: o valor começa mascarado (`••••••`) e só aparece ao clicar

@@ -39,10 +39,12 @@ namespace Memo.Services
 
         public MemoService(string diretorio)
         {
+            DiretorioDocumentos = diretorio;
             _cofre = new Cofre(diretorio);
             _repositorio = new DocumentoRepository(_cofre, diretorio);
         }
 
+        public string DiretorioDocumentos { get; }
         public Cofre Cofre => _cofre;
 
         public List<Documento> GetDocumentos() => _repositorio.CarregarTodos();

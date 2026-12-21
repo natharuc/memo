@@ -3,30 +3,30 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-namespace Memo.Service.Auth.Grupos
+namespace Memo.Service.Grupos
 {
-    /// <summary>Organização local dos cartões Auth por identidade da chave.</summary>
-    public sealed class GruposAuth
+    /// <summary>Organização local da exibição por identidade da chave.</summary>
+    public sealed class GruposDeChaves
     {
         public const string NomeSemGrupo = "Sem grupo";
 
-        private readonly List<GrupoAuth> _grupos;
+        private readonly List<Grupo> _grupos;
         private readonly Dictionary<string, Guid> _vinculos;
 
-        public IReadOnlyList<GrupoAuth> Grupos { get; }
+        public IReadOnlyList<Grupo> Grupos { get; }
         public IReadOnlyDictionary<string, Guid> Vinculos { get; }
 
-        public GruposAuth() : this(Array.Empty<GrupoAuth>(), new Dictionary<string, Guid>()) { }
+        public GruposDeChaves() : this(Array.Empty<Grupo>(), new Dictionary<string, Guid>()) { }
 
-        public GruposAuth(IEnumerable<GrupoAuth> grupos, IReadOnlyDictionary<string, Guid> vinculos)
+        public GruposDeChaves(IEnumerable<Grupo> grupos, IReadOnlyDictionary<string, Guid> vinculos)
         {
-            _grupos = new List<GrupoAuth>();
+            _grupos = new List<Grupo>();
             _vinculos = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
             foreach (var grupo in grupos)
             {
                 if (grupo == null || grupo.Id == Guid.Empty || _grupos.Any(existente => existente.Id == grupo.Id))
                     throw new InvalidOperationException("Identidade de grupo inválida.");
-                _grupos.Add(new GrupoAuth(grupo.Id, ValidarNome(grupo.Nome)));
+                _grupos.Add(new Grupo(grupo.Id, ValidarNome(grupo.Nome)));
             }
             foreach (var vinculo in vinculos)
             {
@@ -40,7 +40,7 @@ namespace Memo.Service.Auth.Grupos
 
         public Guid Criar(string nome)
         {
-            var grupo = new GrupoAuth(Guid.NewGuid(), ValidarNome(nome));
+            var grupo = new Grupo(Guid.NewGuid(), ValidarNome(nome));
             _grupos.Add(grupo);
             return grupo.Id;
         }
@@ -48,7 +48,7 @@ namespace Memo.Service.Auth.Grupos
         public void Renomear(Guid id, string nome)
         {
             var indice = IndiceDoGrupo(id);
-            _grupos[indice] = new GrupoAuth(id, ValidarNome(nome, id));
+            _grupos[indice] = new Grupo(id, ValidarNome(nome, id));
         }
 
         public void Excluir(Guid id)
@@ -57,28 +57,28 @@ namespace Memo.Service.Auth.Grupos
             var chavesDoGrupo = _vinculos.Where(vinculo => vinculo.Value == id)
                 .Select(vinculo => vinculo.Key)
                 .ToArray();
-            foreach (var idEntidade in chavesDoGrupo)
-                _vinculos.Remove(idEntidade);
+            foreach (var idChave in chavesDoGrupo)
+                _vinculos.Remove(idChave);
         }
 
-        public void Mover(string idEntidade, Guid? idGrupo)
+        public void Mover(string idChave, Guid? idGrupo)
         {
-            if (string.IsNullOrWhiteSpace(idEntidade))
-                throw new InvalidOperationException("Atualize as chaves antes de mover esta chave para um grupo.");
+            if (string.IsNullOrWhiteSpace(idChave))
+                throw new InvalidOperationException("A chave selecionada não tem uma identidade para vincular ao grupo.");
 
             if (!idGrupo.HasValue)
             {
-                _vinculos.Remove(idEntidade);
+                _vinculos.Remove(idChave);
                 return;
             }
 
             IndiceDoGrupo(idGrupo.Value);
-            _vinculos[idEntidade] = idGrupo.Value;
+            _vinculos[idChave] = idGrupo.Value;
         }
 
-        public Guid? GrupoDe(string idEntidade)
+        public Guid? GrupoDe(string idChave)
         {
-            return !string.IsNullOrWhiteSpace(idEntidade) && _vinculos.TryGetValue(idEntidade, out var idGrupo)
+            return !string.IsNullOrWhiteSpace(idChave) && _vinculos.TryGetValue(idChave, out var idGrupo)
                 ? idGrupo
                 : (Guid?)null;
         }

@@ -1,13 +1,13 @@
 using System;
 
-namespace Memo.Service.Auth.Grupos
+namespace Memo.Service.Grupos
 {
-    public sealed class GrupoAuth
+    public sealed class Grupo
     {
         public Guid Id { get; }
         public string Nome { get; }
 
-        public GrupoAuth(Guid id, string nome)
+        public Grupo(Guid id, string nome)
         {
             Id = id;
             Nome = nome;

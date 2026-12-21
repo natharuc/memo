@@ -5,14 +5,14 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using Memo.Service.Auth.Grupos;
+using Memo.Service.Grupos;
 
 namespace Memo
 {
     public partial class JanelaAuth
     {
-        private readonly ArquivoGruposAuth _arquivoGrupos = new ArquivoGruposAuth();
-        private GruposAuth _grupos;
+        private readonly ArquivoGrupos _arquivoGrupos = ArquivoGrupos.ParaAuth();
+        private GruposDeChaves _grupos;
         private SecaoAuth[] _secoes = Array.Empty<SecaoAuth>();
 
         private void CarregarGrupos()
@@ -33,13 +33,13 @@ namespace Memo
 
         private void NovoGrupo_Click(object sender, RoutedEventArgs e)
         {
-            JanelaNomeGrupoAuth.Solicitar(this, "Novo grupo", null,
+            JanelaNomeGrupo.Solicitar(this, "Novo grupo", null,
                 nome => AlterarGrupos(grupos => grupos.Criar(nome)));
         }
 
         private void MenuGrupo_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not Button botao || botao.Tag is not GrupoAuth grupo) return;
+            if (sender is not Button botao || botao.Tag is not Grupo grupo) return;
 
             var menu = CriarMenuAcoes(botao);
             AdicionarAcao(menu, "Renomear grupo…", () => RenomearGrupo(grupo));
@@ -48,13 +48,13 @@ namespace Memo
             e.Handled = true;
         }
 
-        private void RenomearGrupo(GrupoAuth grupo)
+        private void RenomearGrupo(Grupo grupo)
         {
-            JanelaNomeGrupoAuth.Solicitar(this, "Renomear grupo", grupo.Nome,
+            JanelaNomeGrupo.Solicitar(this, "Renomear grupo", grupo.Nome,
                 nome => AlterarGrupos(grupos => grupos.Renomear(grupo.Id, nome)));
         }
 
-        private void ExcluirGrupo(GrupoAuth grupo)
+        private void ExcluirGrupo(Grupo grupo)
         {
             if (!JanelaDialogo.Confirmar(this, "Excluir grupo", $"Excluir o grupo “{grupo.Nome}”?",
                     perigo: true, aviso: "As chaves desse grupo voltam para Sem grupo."))
@@ -79,11 +79,11 @@ namespace Memo
                 return;
             }
 
-            JanelaMoverChaveAuth.Solicitar(this, cartao.Rotulo, GruposPorNome().ToArray(), _grupos.GrupoDe(cartao.IdEntidade),
+            JanelaMoverChave.Solicitar(this, cartao.Rotulo, GruposPorNome().ToArray(), _grupos.GrupoDe(cartao.IdEntidade),
                 idGrupo => AlterarGrupos(grupos => grupos.Mover(cartao.IdEntidade, idGrupo)));
         }
 
-        private string AlterarGrupos(Action<GruposAuth> alteracao)
+        private string AlterarGrupos(Action<GruposDeChaves> alteracao)
         {
             try
             {
@@ -99,8 +99,8 @@ namespace Memo
             return null;
         }
 
-        private IEnumerable<GrupoAuth> GruposPorNome() =>
-            (_grupos?.Grupos ?? Array.Empty<GrupoAuth>()).OrderBy(grupo => grupo.Nome, StringComparer.CurrentCultureIgnoreCase);
+        private IEnumerable<Grupo> GruposPorNome() =>
+            (_grupos?.Grupos ?? Array.Empty<Grupo>()).OrderBy(grupo => grupo.Nome, StringComparer.CurrentCultureIgnoreCase);
 
         private SecaoAuth[] MontarSecoes(string[] termos)
         {
@@ -119,7 +119,7 @@ namespace Memo
 
             var semGrupo = porGrupo[Guid.Empty].ToArray();
             if (semGrupo.Length > 0)
-                secoes.Add(new SecaoAuth(null, titulos.Length == 0 ? null : GruposAuth.NomeSemGrupo, semGrupo));
+                secoes.Add(new SecaoAuth(null, titulos.Length == 0 ? null : GruposDeChaves.NomeSemGrupo, semGrupo));
 
             return secoes.ToArray();
         }
@@ -143,6 +143,6 @@ namespace Memo
         private void SepararAcoes(ContextMenu menu) =>
             menu.Items.Add(new Separator { Style = (Style)FindResource("SeparadorMenuAcoes") });
 
-        private sealed record SecaoAuth(GrupoAuth Grupo, string Nome, CartaoAuthVm[] Cartoes);
+        private sealed record SecaoAuth(Grupo Grupo, string Nome, CartaoAuthVm[] Cartoes);
     }
 }

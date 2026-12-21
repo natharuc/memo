@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Memo.Service.Classes;
+using Memo.Service.Grupos;
 using Memo.Services;
 
 namespace Memo
@@ -17,21 +18,30 @@ namespace Memo
         private const string Mascara = "••••••••••••";
 
         private readonly MemoService _service;
-        private readonly ObservableCollection<Documento> _visiveis = new ObservableCollection<Documento>();
+        private readonly string _tituloJanela;
         private readonly DispatcherTimer _timerSessao;
-        private List<Documento> _todos;
+        private List<Documento> _todos = new List<Documento>();
         private bool _valorVisivel;
 
-        public JanelaPrincipal(MemoService service)
+        public JanelaPrincipal(MemoService service, bool previsualizacao = false)
         {
             InitializeComponent();
             Nativo.AplicarBarraTitulo(this);
 
             _service = service;
-            Title = $"Memo — {_visiveis.Count}";
-            textoVersao.Text = "v" + VersaoApp();
-            listaDocumentos.ItemsSource = _visiveis;
+            _tituloJanela = previsualizacao ? "Memo — Prévia local" : "Memo";
+            var pasta = service.DiretorioDocumentos;
+            _arquivoGrupos = ArquivoGrupos.ParaCofre(pasta,
+                previsualizacao ? Path.Combine(pasta, "visualizacao") : null);
+            if (previsualizacao)
+            {
+                botaoRail.Visibility = Visibility.Collapsed;
+                botaoLembretes.Visibility = Visibility.Collapsed;
+                botaoConfig.Visibility = Visibility.Collapsed;
+            }
 
+            textoVersao.Text = "v" + VersaoApp();
+            CarregarGrupos();
             Recarregar();
 
             _timerSessao = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -73,28 +83,23 @@ namespace Memo
         private void Recarregar(string selecionarKey = null)
         {
             _todos = _service.GetDocumentos();
-            Filtrar();
-
-            if (selecionarKey != null)
-            {
-                var alvo = _visiveis.FirstOrDefault(d => d.Key == selecionarKey);
-                if (alvo != null) listaDocumentos.SelectedItem = alvo;
-            }
+            Filtrar(selecionarKey);
         }
 
-        private void Filtrar()
+        private void Filtrar(string selecionarKey = null)
         {
-            var termo = campoBusca.Text?.Trim();
+            var termo = campoBusca.Text.Trim();
+            var buscando = termo.Length > 0;
+            var resultado = buscando
+                ? _todos.Where(doc => doc.Key?.Contains(termo, StringComparison.OrdinalIgnoreCase) == true).ToList()
+                : _todos;
 
-            IEnumerable<Documento> resultado = _todos;
-            if (!string.IsNullOrEmpty(termo))
-                resultado = _todos.Where(d => d.Key != null &&
-                    d.Key.IndexOf(termo, StringComparison.OrdinalIgnoreCase) >= 0);
+            listaDocumentos.ItemsSource = AgruparDocumentos(resultado, buscando);
+            if (selecionarKey != null)
+                listaDocumentos.SelectedItem = resultado.FirstOrDefault(doc =>
+                    string.Equals(doc.Key, selecionarKey, StringComparison.OrdinalIgnoreCase));
 
-            _visiveis.Clear();
-            foreach (var d in resultado) _visiveis.Add(d);
-
-            Title = $"Memo — {_todos.Count}";
+            Title = $"{_tituloJanela} — {_todos.Count}";
         }
 
         private Documento Selecionado => listaDocumentos.SelectedItem as Documento;
@@ -128,7 +133,7 @@ namespace Memo
 
         private void Busca_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (_visiveis.Count == 0) return;
+            if (listaDocumentos.Items.Count == 0) return;
 
             if (e.Key == Key.Enter)
             {
@@ -141,18 +146,18 @@ namespace Memo
                 // Move o foco do teclado para a lista, selecionando o item atual (ou o primeiro).
                 var indice = listaDocumentos.SelectedIndex < 0 ? 0 : listaDocumentos.SelectedIndex;
                 listaDocumentos.SelectedIndex = indice;
-                FocarItem(indice);
+                FocarItem();
                 e.Handled = true;
             }
         }
 
         /// <summary>Dá foco de teclado ao contêiner do item, para as setas navegarem na lista.</summary>
-        private void FocarItem(int indice)
+        private void FocarItem()
         {
             listaDocumentos.ScrollIntoView(listaDocumentos.SelectedItem);
             listaDocumentos.UpdateLayout();
 
-            if (listaDocumentos.ItemContainerGenerator.ContainerFromIndex(indice) is ListBoxItem item)
+            if (listaDocumentos.ItemContainerGenerator.ContainerFromItem(listaDocumentos.SelectedItem) is ListBoxItem item)
                 item.Focus();
             else
                 listaDocumentos.Focus();
@@ -162,11 +167,29 @@ namespace Memo
 
         private void Lista_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (Selecionado != null) Copiar();
+            if (DocumentoDaLinha(e.OriginalSource) is not Documento doc) return;
+
+            CopiarValor(doc);
+            e.Handled = true;
+        }
+
+        private Documento DocumentoDaLinha(object origemEvento)
+        {
+            if (origemEvento is not Visual origem) return null;
+            for (DependencyObject elemento = origem; elemento != null && elemento != listaDocumentos;
+                 elemento = VisualTreeHelper.GetParent(elemento))
+            {
+                if (elemento is Button) return null;
+                if (elemento is ListBoxItem item) return item.Content as Documento;
+            }
+
+            return null;
         }
 
         private void Lista_KeyDown(object sender, KeyEventArgs e)
         {
+            if (e.OriginalSource is Button) return;
+
             if (e.Key == Key.Enter) Copiar();
             else if (e.Key == Key.Delete) Excluir();
             else if (e.Key == Key.Up && listaDocumentos.SelectedIndex <= 0)
@@ -178,6 +201,14 @@ namespace Memo
         }
 
         private void Copiar_Click(object sender, RoutedEventArgs e) => Copiar();
+
+        private void CopiarNomeChave_Click(object sender, RoutedEventArgs e)
+        {
+            if (Selecionado is not Documento doc) return;
+
+            Clipboard.SetText(doc.Key);
+            Status("Nome da chave copiado para a área de transferência");
+        }
 
         private void Mostrar_Click(object sender, RoutedEventArgs e)
         {
@@ -232,9 +263,11 @@ namespace Memo
 
         private void Copiar()
         {
-            var doc = Selecionado;
-            if (doc == null) return;
+            if (Selecionado is Documento doc) CopiarValor(doc);
+        }
 
+        private void CopiarValor(Documento doc)
+        {
             _service.CopiarValor(doc);
             Status($"\"{doc.Key}\" copiado para a área de transferência");
         }
@@ -314,9 +347,11 @@ namespace Memo
 
             _valorVisivel = false;
             _todos = new List<Documento>();
-            _visiveis.Clear();
+            _grupos = null;
+            botaoNovoGrupo.IsEnabled = false;
             painelDetalhes.Visibility = Visibility.Collapsed;
             campoBusca.Clear();
+            Filtrar();
 
             _service.Cofre.Trancar();
 
@@ -331,6 +366,7 @@ namespace Memo
                 return; // continua trancado se cancelar
 
             overlayBloqueio.Visibility = Visibility.Collapsed;
+            CarregarGrupos();
             Recarregar();
             _timerSessao.Start();
             AtualizarBadge();

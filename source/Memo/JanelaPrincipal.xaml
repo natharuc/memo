@@ -58,13 +58,76 @@
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Background="{DynamicResource CorPainel}" CornerRadius="10" Padding="6">
-                <ListBox x:Name="listaDocumentos" Background="Transparent" BorderThickness="0"
-                         DisplayMemberPath="Key"
-                         ItemContainerStyle="{StaticResource ItemDocumento}"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         SelectionChanged="Lista_SelectionChanged"
-                         MouseDoubleClick="Lista_MouseDoubleClick"
-                         KeyDown="Lista_KeyDown" />
+                <DockPanel>
+                    <Button x:Name="botaoNovoGrupo" DockPanel.Dock="Top" Content="+ Novo grupo"
+                            HorizontalAlignment="Left" Margin="6,6,6,8" Padding="12,6"
+                            Click="NovoGrupo_Click" />
+                    <TextBlock x:Name="textoFalhaGrupos" DockPanel.Dock="Top" Margin="8,0,8,6"
+                               Text="Não foi possível abrir os grupos locais."
+                               Foreground="{DynamicResource CorTextoFraco}" TextWrapping="Wrap"
+                               Visibility="Collapsed" />
+                    <ListBox x:Name="listaDocumentos" Background="Transparent" BorderThickness="0"
+                             ItemContainerStyle="{StaticResource ItemDocumento}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                             SelectionChanged="Lista_SelectionChanged"
+                             MouseDoubleClick="Lista_MouseDoubleClick"
+                             PreviewMouseLeftButtonDown="Lista_PreviewMouseLeftButtonDown"
+                             PreviewMouseLeftButtonUp="Lista_PreviewMouseLeftButtonUp"
+                             PreviewMouseMove="Lista_PreviewMouseMove"
+                             KeyDown="Lista_KeyDown">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="6,6,6,2" Padding="7,3" CornerRadius="6" BorderThickness="1"
+                                                Background="{DynamicResource CorCampo}" AllowDrop="True"
+                                                Tag="{Binding Name}" DragOver="Grupo_DragOver"
+                                                DragLeave="Grupo_DragLeave" Drop="Grupo_Drop">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="⋯" Padding="8,2"
+                                                        Tag="{Binding Name.Grupo}" Click="MenuGrupo_Click"
+                                                        ToolTip="Ações do grupo" AutomationProperties.Name="Ações do grupo">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Name.Grupo}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Background="Transparent" Padding="2,1" HorizontalAlignment="Left"
+                                                        Tag="{Binding Name}" Click="AlternarGrupo_Click" IsEnabled="{Binding Name.PodeRecolher}"
+                                                        AutomationProperties.Name="{Binding Name.Acao}" ToolTip="{Binding Name.Acao}">
+                                                    <DockPanel LastChildFill="True">
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Name.Indicador}" Margin="0,0,6,0"
+                                                                   Foreground="{DynamicResource CorTextoFraco}" />
+                                                        <TextBlock Text="{Binding Name.Nome}" TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource CorTexto}" FontWeight="SemiBold" />
+                                                    </DockPanel>
+                                                </Button>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Mover" Margin="8,0,0,0" Padding="8,2"
+                                            Tag="{Binding}" Click="MoverDocumento_Click"
+                                            IsEnabled="{Binding IsEnabled, ElementName=botaoNovoGrupo}"
+                                            FontSize="12" ToolTip="Mover para grupo" AutomationProperties.Name="Mover para grupo" />
+                                    <TextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
             </Border>
 
             <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Center"
@@ -82,9 +145,27 @@
 
                     <TextBlock Grid.Row="0" Text="CHAVE" Foreground="{DynamicResource CorTextoFraco}"
                                FontSize="11" FontWeight="SemiBold" />
-                    <TextBlock x:Name="textoChave" Grid.Row="1" Margin="0,2,0,16"
-                               Foreground="{DynamicResource CorTexto}" FontSize="18" FontWeight="SemiBold"
-                               TextWrapping="Wrap" />
+                    <Grid Grid.Row="1" Margin="0,2,0,16" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="textoChave" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource CorTexto}" FontSize="18" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <Button Grid.Column="1" Margin="8,0,0,0" Padding="6" VerticalAlignment="Center"
+                                ToolTip="Copiar nome da chave" AutomationProperties.Name="Copiar nome da chave"
+                                Click="CopiarNomeChave_Click">
+                            <Grid Width="16" Height="16" IsHitTestVisible="False">
+                                <Border Width="9" Height="11" CornerRadius="1" BorderThickness="1"
+                                        BorderBrush="{DynamicResource CorTextoFraco}"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1,1,0,0" />
+                                <Border Width="9" Height="11" CornerRadius="1" BorderThickness="1"
+                                        BorderBrush="{DynamicResource CorTexto}" Background="{DynamicResource CorCampo}"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" />
+                            </Grid>
+                        </Button>
+                    </Grid>
 
                     <TextBlock Grid.Row="2" Text="VALOR" Foreground="{DynamicResource CorTextoFraco}"
                                FontSize="11" FontWeight="SemiBold" />

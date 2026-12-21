@@ -29,10 +29,16 @@ Tela principal.
   Quando bloqueada (overlay), não força foco.
 - **Busca** (topo): filtra por substring da chave (case-insensitive). Enter copia
   o selecionado/primeiro; ↓ foca a lista.
-- **Lista** (esquerda): documentos por `Key` (`ObservableCollection<Documento>`).
+- **Lista de Secrets** (esquerda): use **+ Novo grupo** para criar uma seção.
+  Arraste a chave para o cabeçalho do destino ou use **Mover** na linha.
+  **Sem grupo** retira a chave do grupo. Clique no nome do grupo para recolher
+  ou expandir suas chaves. Durante a busca, os resultados aparecem expandidos.
+  O menu **⋯** do cabeçalho renomeia ou exclui o grupo. Excluir devolve as chaves
+  a **Sem grupo**. Os vínculos organizam a exibição neste PC por pasta do cofre.
 - **Painel de detalhes** (direita): mostra a chave e o valor. O valor começa
   **oculto** (`••••••`); botão **Mostrar/Ocultar** alterna.
-- **Ações**: **Copiar** (clipboard), **Mostrar/Ocultar**, **Editar**, **Excluir**
+- **Ações**: o ícone ao lado do título copia o nome da chave. **Copiar** copia o
+  valor. O painel também tem **Mostrar/Ocultar**, **Editar** e **Excluir**
   (confirmação via `JanelaDialogo`, avisando que é **definitiva/irreversível** —
   não há lixeira), **+ Novo**.
 - Duplo-clique ou Enter na lista = copiar; Delete = excluir.
@@ -212,8 +218,8 @@ execução só pede para a janela existente aparecer e sai.
 
 ## Padrões de UI
 
-- **Sem MVVM**: code-behind direto, simples. A `JanelaPrincipal` mantém a lista
-  completa e uma `ObservableCollection` filtrada.
+- **Sem MVVM**: code-behind direto. A `JanelaPrincipal` mantém a lista completa
+  e apresenta os resultados da busca em uma `ListCollectionView` por grupo.
 - **Diálogos temizados** (`JanelaDialogo.Confirmar`/`Informar`) no lugar do
   `MessageBox` do Windows; janelas próprias para senha e edição.
 - **Segredos ocultos por padrão** na tela; só aparecem ao clicar em Mostrar.

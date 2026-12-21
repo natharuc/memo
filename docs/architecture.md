@@ -119,13 +119,16 @@ por DELETE com ID; `EdicaoAuth` valida os campos e preserva metadados da URI.
 A GUI do Ente Auth **não** é lida. Setup: **Configurações → Ente** (instala a CLI
 e conecta a conta) ou `ente account add` (app `auth`). Ver [cli.md](cli.md).
 
-### `GruposAuth` — `source/Memo.Service/Auth/Grupos/`
-Organização da tela Auth neste PC. `GruposAuth` controla nomes e vínculos de
-cartões por ID estável do Ente. `ArquivoGruposAuth` grava nomes, IDs de grupos e
-vínculos em `%LOCALAPPDATA%\Memo\auth-grupos.json`, sem armazenar códigos, contas
-ou segredos TOTP. O arquivo é independente do cache do Auth, do cofre e do Ente.
-O app avisa sobre erro de leitura, mantém os cartões disponíveis e preserva o
-arquivo. Cada alteração lê a versão atual sob trava e grava o JSON por troca de arquivo.
+### `GruposDeChaves` — `source/Memo.Service/Grupos/`
+`GruposDeChaves` organiza a exibição das chaves neste PC. `ArquivoGrupos` grava
+nomes, IDs de grupos e vínculos. No Auth, os vínculos usam o ID estável do Ente
+em `%LOCALAPPDATA%\Memo\auth-grupos.json`. Em Secrets, usam o nome da chave em
+`%LOCALAPPDATA%\Memo\secrets-grupos-<id do diretório>.json`. Um vínculo continua
+associado ao nome se o arquivo do segredo ficar indisponível. Os arquivos de
+grupos guardam metadados de exibição. Os valores dos segredos ficam no cofre.
+Em caso de erro de leitura, a tela mantém as chaves disponíveis e preserva o
+arquivo de grupos. Cada alteração lê a versão atual sob trava e grava o JSON
+por troca de arquivo.
 
 ### `TelegramBotListener` — `source/Memo.Service/Notificacoes/TelegramBotListener.cs`
 Notificação de **entrada**: long-polling (`getUpdates`) numa thread de fundo,
@@ -145,8 +148,9 @@ quebra o app. Ver [security.md](security.md).
   **agendador de lembretes** (ver [Fluxo](#fluxo-de-inicialização)).
 - **`InstanciaUnica.cs`** — mutex + sinal para garantir **uma só instância** na
   bandeja (a 2ª execução pede para a 1ª aparecer e sai).
-- **`JanelaPrincipal`** — lista, busca, painel de detalhes, badge de sessão,
-  ações (copiar, mostrar/ocultar, editar, **excluir definitivamente**, novo).
+- **`JanelaPrincipal`** — lista com grupos recolhíveis, busca, painel de detalhes
+  e badge de sessão. Permite mover entre grupos, copiar o nome ou o valor,
+  mostrar/ocultar, editar, criar e **excluir definitivamente**.
 - **`JanelaSenha`** — cria (primeira vez) ou destranca o cofre.
 - **`JanelaEditar`** — cria/edita um documento.
 - **`JanelaGerarSenha`** — gerador de senha (preferências reusadas pelo `pass`).
